@@ -25,7 +25,6 @@ def count_steps(instructions, order=None, start_index=0):
     return steps
 
 file = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), r"inputs\day_2"), 'r')
-
 program = [ch for ch in file.read() if not ch.isspace()]
 
 print("Part 1 result: {}".format(count_steps(program)))
