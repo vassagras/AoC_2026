@@ -22,14 +22,9 @@ for instruction in instructions:
         if {p2, p3}.issubset(locations):
             c2 = locations[p2]
             c3 = locations[p3]
-            locations[p1] = ((c2[0] + c3[0]) / 2, (c2[1] + c3[1]) / 2)
+            locations[p1] = ((c2[0] + c3[0]) // 2, (c2[1] + c3[1]) // 2)
         else:
             midpoints.append((p1, p2, p3))
-
-print(locations)
-print(relative_instructions)
-print(midpoints)
-print()
 
 has_changed = True
 while has_changed:
@@ -40,6 +35,10 @@ while has_changed:
             locations[p1] = (locations[p2][0] + dx, locations[p2][1] + dy)
             relative_instructions.remove((p1, dx, dy, p2))
             has_changed = True
+        elif p1 in locations and p2 not in locations:
+            locations[p2] = (locations[p1][0] - dx, locations[p1][1] - dy)
+            relative_instructions.remove((p1, dx, dy, p2))
+            has_changed = True
 
     # Try pending midpoint rules
     for p1, p2, p3 in midpoints[:]:
@@ -48,9 +47,19 @@ while has_changed:
             locations[p1] = ((c2[0] + c3[0]) // 2, (c2[1] + c3[1]) // 2)
             midpoints.remove((p1, p2, p3))
             has_changed = True
+        elif p1 in locations and p2 in locations and p3 not in locations:
+            c1, c2 = locations[p1], locations[p2]
+            locations[p3] = (2 * c1[0] - c2[0], 2 * c1[1] - c2[1])
+            midpoints.remove((p1, p2, p3))
+            has_changed = True
+        elif p1 in locations and p3 in locations and p2 not in locations:
+            c1, c3 = locations[p1], locations[p3]
+            locations[p2] = (2 * c1[0] - c3[0], 2 * c1[1] - c3[1])
+            midpoints.remove((p1, p2, p3))
+            has_changed = True
 
 print("The coordinates of the SHOVEL point are: {},{}".format(int(locations["SHOVEL"][0]), int(locations["SHOVEL"][1])))
 print()
 
 #print("The coordinates of the giant X point are: {},{}".format(int(locations["X"][0]), int(locations["X"][1])))
-#print()
+# print()
