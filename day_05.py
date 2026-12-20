@@ -1,5 +1,7 @@
 import os
 import re
+from collections import defaultdict
+
 
 def append_button(value: int, digit: int) -> int:
     if value == 0:
@@ -58,4 +60,21 @@ for depth in range(MAX_DEPTH):
                 layers[next_depth].add(nxt)
 
 print("Part 1 result: {}".format(sum(visited)))
+print()
+
+layers: defaultdict[int, set[int]] = defaultdict(set)
+layers[0] = {0}
+visited: set[int] = {0}
+
+depth = 0
+while layers[depth]:
+    next_depth = depth + 1
+    for current_value in layers[depth]:
+        for nxt in press_buttons(current_value, operators):
+            if nxt >= 0 and len(str(nxt)) <= 4 and nxt not in visited:
+                visited.add(nxt)
+                layers[next_depth].add(nxt)
+    depth = next_depth
+
+print("Part 2 result: {}".format(sum(visited)))
 print()
