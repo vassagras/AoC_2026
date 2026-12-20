@@ -8,7 +8,7 @@ def append_button(value: int, digit: int) -> int:
 
 def replace_button(value: int, from_digit: int, to_digit: int) -> int:
     replaced = str(value).replace(str(from_digit), str(to_digit))
-    return int(replaced) if replaced else 0
+    return int(replaced) if replaced else value
 
 def multiply_button(value: int, digit: int) -> int:
     return value * digit
@@ -22,18 +22,40 @@ def oct_button(value: int) -> int:
 def backspace_button(value: int) -> int:
     return value // 10
 
-buttons = {"->": replace_button, "*": multiply_button, "/": divide_button, "oct": oct_button, "bksp": backspace_button,}
+def press_buttons(value, operators):
+    _value = value
+    new_values = set()
+    for operator in operators:
+        if m := re.fullmatch(r"\*(\d+)", operator):
+            new_values.add(multiply_button(_value, int(m.group(1))))
+        elif m := re.fullmatch(r"/(\d+)", operator):
+            new_values.add(divide_button(_value, int(m.group(1))))
+        elif m := re.fullmatch(r"(\d+)->(\d+)", operator):
+            d1, d2 = m.groups()
+            new_values.add(replace_button(_value, int(d1), int(d2)))
+        elif operator == "oct":
+            new_values.add(oct_button(_value))
+        elif operator == "bksp":
+            new_values.add(backspace_button(_value))
+        elif m:= re.fullmatch(r"\d+", operator):
+            new_values.add(append_button(_value, int(m.group(0))))
+
+    return new_values
 
 file = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), r"inputs\day_05"), 'r')
-fancy_microwave = file.read().strip().replace("[", "").replace("]", "").split()
-print(fancy_microwave)
+operators = file.read().strip().replace("[", "").replace("]", "").split()
 
-part1_sum = 0
-numbers_set = set()
 MAX_DEPTH = 3
+layers: dict[int, set[int]] = {i: ({0} if i == 0 else set()) for i in range(MAX_DEPTH + 1)}
+visited: set[int] = {0}
 
-for _op in fancy_microwave:
-    op = re.sub(r"\d+", "", _op)
-    print(op)
+for depth in range(MAX_DEPTH):
+    next_depth = depth + 1
+    for current_value in layers[depth]:
+        for nxt in press_buttons(current_value, operators):
+            if nxt not in visited:
+                visited.add(nxt)
+                layers[next_depth].add(nxt)
 
-
+print("Part 1 result: {}".format(sum(visited)))
+print()
